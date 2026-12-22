@@ -11,6 +11,7 @@ import { t } from "./i18n";
 import { LocalIndex } from "./index-store";
 import { conflictName, defaultDeviceName, sha256, toNFC } from "./paths";
 import { SyncEngine, type SyncReport } from "./sync-engine";
+import { DEVICE_NAME_KEY, loadDeviceName } from "./local-settings";
 import { DEFAULT_SETTINGS, SyncSettingsTab, type SyncSettings, defaultExcludes } from "./settings";
 
 /** How long to wait after the last edit before syncing. Obsidian fires on every keystroke. */
@@ -243,21 +244,26 @@ export default class LockstepPlugin extends Plugin {
 	}
 
 	async loadSettings(): Promise<void> {
-		const saved = (await this.loadData()) as Partial<SyncSettings> | null;
-		this.settings = Object.assign({}, DEFAULT_SETTINGS, saved ?? {});
-		// The configuration folder is .obsidian by default and something else when
-		// the person chose so, and window state lives inside it under either name.
-		if (!saved?.excludes) this.settings.excludes = defaultExcludes(this.app.vault.configDir);
+		const saved = ((await this.loadData()) as Record<string, unknown> | null) ?? {};
 		// Named for what this device is, so nobody has to correct an assumption about
 		// what they own before they can start. Whatever they type instead wins.
-		if (!this.settings.deviceName) {
-			this.settings.deviceName = defaultDeviceName();
-			await this.saveData(this.settings);
-		}
+		const device = loadDeviceName(saved, this.app, defaultDeviceName);
+		// A name an older version left in the file should be gone from disk on the
+		// first launch, not on the first settings change.
+		if (device.changed) await this.saveData(saved);
+		this.settings = Object.assign({}, DEFAULT_SETTINGS, saved, { deviceName: device.name }) as SyncSettings;
+		// The configuration folder is .obsidian by default and something else when
+		// the person chose so, and window state lives inside it under either name.
+		if (!saved["excludes"]) this.settings.excludes = defaultExcludes(this.app.vault.configDir);
 	}
 
 	async saveSettings(): Promise<void> {
-		await this.saveData(this.settings);
+		// Everything but the device name goes to the settings file. The name stays on
+		// this device: two devices sharing one would each skip the other's changes as
+		// echoes of their own uploads.
+		const { deviceName, ...persisted } = this.settings;
+		await this.saveData(persisted);
+		this.app.saveLocalStorage(DEVICE_NAME_KEY, deviceName);
 		this.engine?.updateSettings(this.settings);
 	}
 

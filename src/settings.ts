@@ -17,6 +17,15 @@ import type LockstepPlugin from "./main";
 export interface SyncSettings {
 	serverUrl: string;
 	token: string;
+	/**
+	 * Held here for the engine and the client, but saved only in Obsidian's local
+	 * storage on this device, never in the settings file.
+	 *
+	 * It is the author the server records on every change, and a change whose
+	 * revision and author match is skipped as the echo of this device's own upload.
+	 * Two devices sharing a settings file, and so a name, would skip each other's
+	 * edits.
+	 */
 	deviceName: string;
 	/** Paths that never leave this device, whatever else is configured. */
 	excludes: string[];

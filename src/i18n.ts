@@ -25,7 +25,7 @@ const en: Dict = {
 	"settings.serverVault.unknown": "not connected",
 	"settings.device.name": "Device name",
 	"settings.device.desc":
-		"Used in conflict copy names, so you can tell which device an edit came from.",
+		"Used in conflict copy names, so you can tell which device an edit came from. Kept on this device only, not in the settings file.",
 	"settings.excludes.name": "Exclusions",
 	"settings.excludes.desc": "One path or prefix per line. These files never leave this device.",
 
@@ -220,7 +220,7 @@ const ru: Dict = {
 	"settings.serverVault.unknown": "нет соединения",
 	"settings.device.name": "Имя устройства",
 	"settings.device.desc":
-		"Подставляется в имена конфликтных копий, чтобы было видно, откуда правка.",
+		"Подставляется в имена конфликтных копий, чтобы было видно, откуда правка. Хранится только на этом устройстве, не в файле настроек.",
 	"settings.excludes.name": "Исключения",
 	"settings.excludes.desc": "По строке на путь или префикс. Эти файлы не уезжают с устройства.",
 
